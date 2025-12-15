@@ -1,25 +1,43 @@
 {{/*
-Retrieve configMap name from the name of the chart or the ConfigMap the user
-specified.
+ConfigMap name.
 */}}
 {{- define "alloy.config-map.name" -}}
 {{- $values := (mustMergeOverwrite .Values.alloy (or .Values.agent dict)) -}}
-{{- if $values.configMap.name -}}
-{{- $values.configMap.name }}
-{{- else -}}
-{{- include "alloy.fullname" . }}
-{{- end }}
-{{- end }}
+{{- default (include "alloy.fullname" .) $values.configMap.name -}}
+{{- end -}}
 
 {{/*
-The name of the config file is the default or the key the user specified in the
-ConfigMap.
+ConfigMap key (file name).
 */}}
 {{- define "alloy.config-map.key" -}}
 {{- $values := (mustMergeOverwrite .Values.alloy (or .Values.agent dict)) -}}
-{{- if $values.configMap.key -}}
-{{- $values.configMap.key }}
+{{- default "config.alloy" $values.configMap.key -}}
+{{- end -}}
+
+{{/*
+Render the final Alloy config content.
+
+Priority:
+1) configMap.fragments (concatenate in order)
+2) configMap.content
+3) config/example.alloy (chart fallback)
+*/}}
+{{- define "alloy.config-map.content" -}}
+{{- $root := . -}}
+{{- $values := (mustMergeOverwrite .Values.alloy (or .Values.agent dict)) -}}
+{{- $hasFragments := and $values.configMap.fragments (gt (len $values.configMap.fragments) 0) -}}
+
+{{- if $hasFragments -}}
+{{- range $i, $f := $values.configMap.fragments -}}
+{{- if $i }}{{ "\n" }}{{ end -}}
+{{- if $f.name }}// ---- fragment: {{ $f.name }} ----{{ "\n" }}{{ end -}}
+{{- tpl ($f.content | default "") $root -}}
+{{- end -}}
+
+{{- else if $values.configMap.content -}}
+{{- tpl ($values.configMap.content | default "") $root -}}
+
 {{- else -}}
-config.alloy
-{{- end }}
-{{- end }}
+{{- $root.Files.Get "config/example.alloy" | trim -}}
+{{- end -}}
+{{- end -}}

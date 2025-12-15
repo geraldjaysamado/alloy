@@ -35,6 +35,21 @@ alloy:
     # -- Content to assign to the new ConfigMap.  This is passed into `tpl` allowing for templating from values.
     content: ''
 
+    # -- Optional list of config fragments to concatenate (in order) into the final config file.
+    # Each fragment supports templating (passed through `tpl`). If set, fragments take precedence over `content`.
+    #
+    # fragments:
+    #   - name: logs
+    #     content: |-
+    #       // logs pipeline...
+    #   - name: traces
+    #     content: |-
+    #       // traces pipeline...
+    #   - name: metrics
+    #     content: |-
+    #       // metrics pipeline...
+    fragments: []
+
     # -- Name of existing ConfigMap to use. Used when create is false.
     name: null
     # -- Key in ConfigMap to get config from.

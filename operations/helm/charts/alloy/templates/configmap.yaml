@@ -9,9 +9,6 @@ metadata:
     {{- include "alloy.labels" . | nindent 4 }}
     app.kubernetes.io/component: config
 data:
-  {{- if $values.configMap.content }}
-  config.alloy: |- {{- (tpl  $values.configMap.content .) | nindent 4 }}
-  {{- else }}
-  config.alloy: |- {{- .Files.Get "config/example.alloy" | trim | nindent 4 }}
-  {{- end }}
+  {{ include "alloy.config-map.key" . }}: |-
+{{ include "alloy.config-map.content" . | nindent 4 }}
 {{- end }}
